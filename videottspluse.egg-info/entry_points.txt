@@ -1,0 +1,2 @@
+[console_scripts]
+videottspluse = videottspluse.cli:main

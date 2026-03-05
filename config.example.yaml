@@ -1,0 +1,135 @@
+# VideoTTSPluse Configuration Example
+# Copy this to config.yaml and modify as needed
+
+# Pipeline settings
+pipeline:
+  # Language for ASR and TTS
+  language: "zh-CN"
+  
+  # Enable/disable each stage
+  stages:
+    audio_separation: true
+    asr: true
+    diarization: true
+    role_clustering: true
+    voice_extraction: true
+    subtitle_generation: true
+    tts_generation: true
+    timeline_correction: true
+    final_mix: true
+
+# Audio/Video separation settings
+audio_separation:
+  # FFmpeg audio codec for extraction
+  audio_codec: "pcm_s16le"
+  # Sample rate for extracted audio
+  sample_rate: 16000
+  # Audio channels (1=mono, 2=stereo)
+  channels: 1
+
+# ASR settings
+asr:
+  # Whisper model size: tiny, base, small, medium, large, large-v2, large-v3
+  # Note: tiny/base/small are faster on CPU, large-v3 is best quality but slow on CPU
+  model: "base"
+  # Custom model path (local weights). If set, will load from this path instead of HuggingFace hub
+  # Example: "models/whisper-large-v3.bin" or "D:/Models/whisper-base"
+  model_path: null
+  # Device: cuda or cpu (will auto-detect if cuda is available)
+  device: "cuda"
+  # Initial prompt to improve transcription
+  initial_prompt: ""
+  # Whether to generate word-level timestamps
+  word_timestamps: true
+
+# Speaker Diarization settings
+diarization:
+  # pyannote/huggingface model for speaker segmentation
+  segmentation_model: "pyannote/segmentation-3.0"
+  # pyannote/huggingface model for speaker embedding
+  embedding_model: "pyannote/embedding-3.0"
+  # Minimum segment duration (seconds)
+  min_segment_duration: 0.5
+  # Device for diarization
+  device: "cuda"
+
+# Role Clustering settings
+role_clustering:
+  # Clustering method: kmeans, agglomerative, dbscan
+  method: "agglomerative"
+  # Number of speakers (if known, otherwise auto-detect)
+  num_speakers: null
+  # Similarity threshold for clustering
+  similarity_threshold: 0.7
+
+# Voice Reference Extraction
+voice_extraction:
+  # Maximum duration to extract per speaker (seconds)
+  max_reference_duration: 30
+  # Minimum quality score for reference audio
+  min_quality_score: 0.5
+
+# Subtitle settings
+subtitle:
+  # Output format: srt, vtt, ass
+  format: "srt"
+  # Include speaker labels in subtitles
+  include_speaker: true
+  # Speaker label format: {speaker}, SPEAKER_{id}
+  speaker_format: "{speaker}"
+
+# TTS settings
+tts:
+  # TTS provider: edge, coqui, elevenlabs
+  provider: "edge"
+  
+  # Edge TTS settings
+  edge:
+    # Voice names for each detected speaker
+    # Will be auto-assigned if not specified
+    voices: {}
+    # Output format
+    format: "audio-24khz-48kbitrate-mono-mp3"
+  
+  # Coqui TTS settings
+  coqui:
+    # Model name (e.g., "tts_models/multilingual/multi-dataset/xtts_v2")
+    model: "tts_models/multilingual/multi-dataset/xtts_v2"
+    # Device
+    device: "cuda"
+  
+  # ElevenLabs settings
+  elevenlabs:
+    # API key (set via ELEVENLABS_API_KEY env var)
+    api_key: null
+    # Voice IDs for each speaker
+    voices: {}
+
+# Timeline Correction settings
+timeline_correction:
+  # Enable cross-correlation based alignment
+  enabled: true
+  # Maximum shift allowed (seconds)
+  max_shift: 1.0
+  # Reference: original, asr
+  reference: "original"
+
+# Final Audio Mix settings
+final_mix:
+  # Original audio volume (0.0 to 1.0)
+  original_volume: 0.3
+  # TTS audio volume (0.0 to 1.0)
+  tts_volume: 1.0
+  # Fade in/out duration for TTS segments (seconds)
+  fade_duration: 0.05
+  # Output audio format
+  format: "wav"
+  # Output sample rate
+  sample_rate: 48000
+
+# Output settings
+output:
+  # Keep intermediate files
+  keep_intermediate: false
+  # Output directory
+  output_dir: "output"
